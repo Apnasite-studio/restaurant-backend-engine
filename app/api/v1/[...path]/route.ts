@@ -27,9 +27,6 @@ function json(data: unknown, status = 200) {
 
 async function payload(request: Request) {
   if (!request.body) return {};
-  if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
-    throw new WorkflowError(415, 'Expected application/json.');
-  }
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -40,6 +37,10 @@ async function payload(request: Request) {
       size += value.length;
       if (size > 64 * 1024) { await reader.cancel(); throw new WorkflowError(413, 'Request is too large.'); }
       chunks.push(value);
+    }
+    if (size === 0) return {};
+    if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+      throw new WorkflowError(415, 'Expected application/json.');
     }
     const value: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();

@@ -35,7 +35,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
     <nav aria-label="Outlets" className="outlets">{assigned.map(item =>
       <Link key={item.id} href={`/?outlet=${item.id}`} aria-current={item.id === outlet.id ? 'page' : undefined}>{item.name}</Link>)}</nav>
     {query.error && <p className="error" role="alert">{query.error}</p>}
-    <div className="row"><h2>Outlet operations</h2><Link href={`/?outlet=${outlet.id}`}>Refresh orders</Link></div>
+    <div className="row"><h2>Outlet operations</h2>
+      <form method="get" action="/" aria-label="Refresh orders">
+        <input type="hidden" name="outlet" value={outlet.id} />
+        <button className="secondary" type="submit">Refresh orders</button>
+      </form>
+    </div>
     {workspace.counter && <CounterScreen outlet={outlet.id} menu={menu} orders={orders} requestKey={randomUUID()} live={workspace.live} corrections={workspace.corrections} kitchenEnabled={workspace.outlet.kitchen_enabled} />}
     {workspace.kitchen && <KitchenScreen outlet={outlet.id} tickets={tickets} />}
     {workspace.owner && <OwnerScreen outlet={outlet.id} menu={menu} staff={staff} kitchenEnabled={workspace.outlet.kitchen_enabled} />}
