@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createClient } from '@supabase/supabase-js';
+import { chromium } from 'playwright';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -50,3 +51,43 @@ const correction = await request('manager','POST',order+'/corrections',{ reason:
 assert.equal(correction.original_id,receipts[0].id);
 assert.deepEqual(await request('cashier','POST',order+'/reprint'),receipts[0]);
 console.log('Supabase Auth, API access, migrations, and concurrent order and checkout passed.');
+
+
+const browser = await chromium.launch();
+try {
+  async function station(role) {
+    const page = await browser.newPage();
+    await page.goto('http://127.0.0.1:3101/sign-in');
+    await page.getByLabel('Email', { exact: true }).fill(credentials.get(role).email);
+    await page.getByLabel('Password', { exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await page.getByRole('heading', { name: 'Outlet operations' }).waitFor();
+    return page;
+  }
+  const cashier = await station('cashier');
+  await cashier.getByRole('spinbutton', { name: /Masala dosa/ }).fill('1');
+  await cashier.getByRole('button', { name: 'Send to kitchen' }).click();
+  await cashier.getByText('new', { exact: true }).waitFor();
+
+  const kitchen = await station('kitchen');
+  await kitchen.getByRole('button', { name: 'Start preparing' }).click();
+  await kitchen.getByRole('button', { name: 'Mark ready' }).click();
+  await kitchen.getByText('ready', { exact: true }).waitFor();
+
+  await cashier.reload();
+  const checkout = cashier.getByRole('form', { name: /^Checkout / });
+  await checkout.getByRole('radio', { name: 'cash', exact: true }).check();
+  await checkout.getByRole('button', { name: 'Record payment and issue demo receipt' }).click();
+  await cashier.getByRole('heading', { name: 'Demo receipt' }).waitFor();
+  assert.match(await cashier.getByRole('row', { name: /Masala dosa/ }).innerText(), /140/);
+  await cashier.getByRole('link', { name: 'Back to outlet' }).click();
+  await cashier.getByRole('button', { name: 'Open for reprint' }).first().click();
+  await cashier.getByRole('heading', { name: 'Demo receipt' }).waitFor();
+
+  const owner = await station('owner');
+  await owner.getByRole('heading', { name: 'Owner settings' }).waitFor();
+  await owner.getByRole('form', { name: 'Grant outlet access' }).getByRole('button', { name: 'Grant access' }).waitFor();
+  console.log('Chromium confirmed the staff sign-in, order, kitchen, checkout, and document screens.');
+} finally {
+  await browser.close();
+}

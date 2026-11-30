@@ -69,4 +69,4 @@ The rate shown is a test example. Use `npm run billing-profile -- /path/to/profi
 
 ## Verify
 
-Run `npm test`, `npm run typecheck`, and `npm run build`. The database tests apply the production migrations to disposable PostgreSQL WASM with an Auth role fixture. On a local Supabase stack, `bash scripts/supabase-smoke.sh` exercises real Auth, PostgREST, Next.js and overlapping checkout requests. The smoke test creates disposable sample accounts and data.
+Run `npm test`, `npm run typecheck`, and `npm run build`. The database tests apply the production migrations to disposable PostgreSQL WASM with an Auth role fixture. On a local Supabase stack, run `npx playwright install chromium` and then `bash scripts/supabase-smoke.sh`. It exercises real Auth, PostgREST, Next.js, overlapping checkout requests, and the counter-to-kitchen workflow in Chromium. The smoke test creates disposable sample accounts and data.
