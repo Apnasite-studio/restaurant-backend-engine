@@ -31,4 +31,22 @@ The sample flow moves from menu setup through counter order, kitchen preparation
 
 ## Remaining before client integration
 
-Add authenticated server endpoints, outlet and staff administration, and the default owner, cashier and kitchen screens. Add merchant billing profiles and reviewed GST calculations, document numbering and correction workflows. Current demo receipts carry no tax treatment and correction records carry no monetary adjustments. Verify one fresh sample installation, branding configuration and optional module switching before connecting a client project. ApnaSite Pay is deferred.
+Add production session management, outlet and staff administration, and the default owner, cashier and kitchen screens. Add merchant billing profiles and reviewed GST calculations, document numbering and correction workflows. Current demo receipts carry no tax treatment and correction records carry no monetary adjustments. Verify one fresh sample installation, branding configuration and optional module switching before connecting a client project. ApnaSite Pay is deferred.
+
+## Local server API
+
+The [roadmap](ROADMAP.md) sets the order for the standalone build. The initial HTTP API uses staff bearer credentials for local development. Generate a separate random 32-byte hex token for each staff member, store its SHA-256 hex hash in a private JSON file, and send the original token in the Authorization header. The file contains an array of objects with `tokenHash`, `id`, `restaurant`, `role`, and `outlets`. Owners can act across their restaurant, and other roles need explicit outlet assignments. Restart the local server after changing the file.
+
+Run `RESTAURANT_STAFF_FILE=/path/to/staff.json npm start`. The server binds to loopback. Set `RESTAURANT_DB` to override the SQLite path and `PORT` to override port 3000. Production identity and staff administration are a later milestone.
+
+All routes below are relative to `/outlets/{outlet}`.
+
+| Method and path | JSON body |
+| --- | --- |
+| PUT `/menu/{id}` | `name`, `price` in paise, optional `available` |
+| POST `/orders` | `key`, `items` with `id` and `quantity` |
+| GET `/kitchen` | None |
+| POST `/orders/{id}/kitchen` | `status` of `preparing` or `ready` |
+| POST `/orders/{id}/checkout` | `tender` of `cash`, `card`, or `upi` |
+| POST `/orders/{id}/reprint` | None |
+| POST `/orders/{id}/correction` | `reason` |

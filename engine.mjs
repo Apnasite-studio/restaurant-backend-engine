@@ -87,7 +87,9 @@ export function openEngine(path = ':memory:') {
         throw new Error('An order needs 1 to 100 distinct items');
       }
       const quantities = new Map();
-      for (const { id: itemId, quantity } of items) {
+      for (const item of items) {
+        if (!item || typeof item !== 'object') throw new Error('Invalid order item');
+        const { id: itemId, quantity } = item;
         const id = requireText(itemId, 'menu item ID');
         if (quantities.has(id) || !Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
           throw new Error('Invalid item or quantity');

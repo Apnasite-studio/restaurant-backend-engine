@@ -1,3 +1,4 @@
 *.sqlite
 *.sqlite-*
 node_modules/
+staff.json
