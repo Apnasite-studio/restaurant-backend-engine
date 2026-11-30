@@ -1,0 +1,12 @@
+project_id = "restaurant-engine"
+
+[api]
+enabled = true
+
+[db]
+major_version = 17
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+enable_signup = false

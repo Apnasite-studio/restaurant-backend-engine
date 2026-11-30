@@ -1,8 +1,35 @@
 {
   "name": "apnasite-restaurant-engine",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
-  "scripts": { "test": "node --test --test-isolation=none", "demo": "node demo.mjs", "start": "node server.mjs" }
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-isolation=none test/*.test.mjs",
+    "bootstrap": "node --env-file-if-exists=.env.local scripts/bootstrap.mjs",
+    "billing-profile": "node --env-file-if-exists=.env.local scripts/billing-profile.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.8.0",
+    "@supabase/supabase-js": "^2.90.0",
+    "next": "^16.1.0",
+    "pg": "^8.16.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.3.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "playwright": "^1.58.0",
+    "typescript": "^5.9"
+  }
 }
