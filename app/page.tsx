@@ -10,7 +10,7 @@ import { signOut } from './actions';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ outlet?: string; error?: string }> }) {
+export default async function Home({ searchParams }: { searchParams: Promise<{ outlet?: string; station?: string; error?: string }> }) {
   if (!supabaseConfig()) redirect('/sign-in');
   const client = await serverClient();
   const { data } = await client.auth.getClaims();
@@ -27,22 +27,26 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
     workspace.kitchen ? workflow<Ticket[]>(client, outlet.id, 'kitchen.list') : [],
     workspace.owner ? workflow<Staff[]>(client, outlet.id, 'staff.list') : [],
   ]);
-  return <main>
-    <header className="masthead"><div><p className="brand">{brand.name}</p><h1>{workspace.restaurant}</h1>
-      <p>{outlet.name} · {workspace.live ? 'Live billing' : 'Demo billing'}</p></div>
-      <form action={signOut}><button className="secondary" type="submit">Sign out</button></form>
-    </header>
-    <nav aria-label="Outlets" className="outlets">{assigned.map(item =>
-      <Link key={item.id} href={`/?outlet=${item.id}`} aria-current={item.id === outlet.id ? 'page' : undefined}>{item.name}</Link>)}</nav>
-    {query.error && <p className="error" role="alert">{query.error}</p>}
-    <div className="row"><h2>Outlet operations</h2>
-      <form method="get" action="/" aria-label="Refresh orders">
-        <input type="hidden" name="outlet" value={outlet.id} />
-        <button className="secondary" type="submit">Refresh orders</button>
-      </form>
-    </div>
-    {workspace.counter && <CounterScreen outlet={outlet.id} menu={menu} orders={orders} requestKey={randomUUID()} live={workspace.live} corrections={workspace.corrections} kitchenEnabled={workspace.outlet.kitchen_enabled} />}
-    {workspace.kitchen && <KitchenScreen outlet={outlet.id} tickets={tickets} />}
-    {workspace.owner && <OwnerScreen outlet={outlet.id} menu={menu} staff={staff} kitchenEnabled={workspace.outlet.kitchen_enabled} />}
-  </main>;
+  const stations = [
+    ...(workspace.counter ? [['counter','Counter']] : []),
+    ...(workspace.kitchen ? [['kitchen','Kitchen']] : []),
+    ...(workspace.owner ? [['settings','Owner settings']] : []),
+  ];
+  const station = stations.find(([key])=>key===query.station)?.[0] ?? (workspace.owner?'settings':stations[0]?.[0]);
+  return <main className="workspace">
+    <aside className="rail"><div className="wordmark"><i aria-hidden>≋</i>{brand.name}</div>
+      <nav aria-label="Stations">{stations.map(([key,title])=><Link key={key} aria-current={station===key?'page':undefined}
+        href={`/?outlet=${outlet.id}&station=${key}`}>{title}</Link>)}</nav>
+      <form action={signOut}><button className="secondary">Sign out</button></form>
+    </aside>
+    <div className="workbody"><header className="worktop"><strong>{workspace.restaurant}</strong><span>{workspace.live?'Live billing':'Demo billing'}</span></header>
+    <div className="workpad"><div className="row"><div><p className="overline">{outlet.name}</p><h1>Outlet operations</h1></div>
+      <a className="refresh" href={`/?outlet=${outlet.id}&station=${station??''}`}>↻ Refresh orders</a></div>
+    {assigned.length>1 && <nav className="outlets" aria-label="Outlets">{assigned.map(item=><Link key={item.id} href={`/?outlet=${item.id}`}>{item.name}</Link>)}</nav>}
+    {query.error && <p role="alert">{query.error}</p>}
+    {workspace.counter && <div className="metrics">{[['Open orders',orders.filter(o=>o.status!=='completed').length],['Ready for checkout',orders.filter(o=>o.status==='ready').length],['Available items',menu.filter(m=>m.available).length]].map(([title,value])=><div key={title}><small>{title}</small><strong>{value}</strong></div>)}</div>}
+    {station==='counter' && <CounterScreen outlet={outlet.id} menu={menu} orders={orders} requestKey={randomUUID()} live={workspace.live} corrections={workspace.corrections} kitchenEnabled={workspace.outlet.kitchen_enabled} />}
+    {station==='kitchen' && <KitchenScreen outlet={outlet.id} tickets={tickets} />}
+    {station==='settings' && <OwnerScreen outlet={outlet.id} menu={menu} staff={staff} kitchenEnabled={workspace.outlet.kitchen_enabled} />}
+  </div></div></main>;
 }
