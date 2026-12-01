@@ -14,7 +14,7 @@ export const schemas = {
   'staff.grant': z.object({ email: z.email().max(254), role: z.enum(['manager', 'cashier', 'kitchen']) }),
   'staff.revoke': z.object({ id }),
   'menu.list': empty,
-  'menu.save': z.object({ id: id.optional(), name: text(120), pricePaise: z.number().int().min(1).max(100_000_000), available: z.boolean() }),
+  'menu.save': z.object({ id: id.optional(), name: text(120), pricePaise: z.number().int().min(1).max(100_000_000), available: z.boolean(), category: z.string().trim().max(60).optional(), displayOrder: z.number().int().min(0).max(9999).optional(), photo: z.string().max(409600).startsWith('/9j/').base64().nullable().optional() }),
   'orders.list': empty,
   'orders.create': z.object({ key: id, items: z.array(z.object({ id, quantity: z.number().int().min(1).max(100) })).min(1).max(100) }),
   'kitchen.list': empty,
@@ -35,13 +35,17 @@ export class WorkflowError extends Error {
 export async function workflow<T = unknown>(client: Client, outlet: string, action: Action, payload: unknown = {}) {
   const parsed = schemas[action].safeParse(payload);
   if (!id.safeParse(outlet).success || !parsed.success) throw new WorkflowError(400, 'Check the supplied fields and try again.');
-  const { data, error } = await client.rpc('restaurant_workflow', { p_outlet: outlet, p_action: action, p_data: parsed.data });
+  const { data, error } = action === 'menu.save' ? await client.rpc('save_restaurant_menu', { p_outlet: outlet, p_data: parsed.data }) : await client.rpc('restaurant_workflow', { p_outlet: outlet, p_action: action, p_data: parsed.data });
   if (error) {
     if (/^PT(400|401|403|404|409)$/.test(error.code)) throw new WorkflowError(Number(error.code.slice(2)), error.message);
     if (error.code === '23505') throw new WorkflowError(409, 'This record already exists.');
     if (['23502', '23514', '22P02'].includes(error.code)) throw new WorkflowError(400, 'A supplied value is invalid.');
     console.error('Restaurant workflow error', action, error.code);
     throw new WorkflowError(500, 'The operation could not be completed.');
+  }
+  if (action === 'menu.list' && Array.isArray(data)) {
+    // The workflow already sorts by name. Keep that order for equal positions.
+    data.sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
   }
   return data as T;
 }

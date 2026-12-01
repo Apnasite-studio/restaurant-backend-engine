@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
 import {useFormStatus} from 'react-dom';
-import {menuPresentation} from '../client/menu-presentation';
+import {presentMenuItem} from '../client/menu-presentation';
 import {money,type Menu} from '../lib/view';
 import {apply} from './actions';
 
@@ -15,7 +15,7 @@ export function OrderEntry({items,outlet,requestKey,kitchen}:{items:Menu[];outle
   const [counts,setCounts]=useState<Record<string,number>>({});
   const [search,setSearch]=useState('');
   const [section,setSection]=useState('');
-  const catalog=items.map(item=>({...item,...(menuPresentation[item.name.trim().toLowerCase()] ?? {image:'',section:'Menu'})}));
+  const catalog=items.map(item=>({...item,...presentMenuItem(item)}));
   const sections=[...new Set(catalog.map(item=>item.section))];
   const visible=catalog.filter(item=>(!section || section===item.section) && item.name.toLowerCase().includes(search.trim().toLowerCase()));
   const lines=items.filter(item=>counts[item.id]>0);

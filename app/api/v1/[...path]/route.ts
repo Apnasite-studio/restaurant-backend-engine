@@ -25,8 +25,9 @@ function json(data: unknown, status = 200) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } });
 }
 
-async function payload(request: Request) {
+async function payload(request: Request, action: Action) {
   if (!request.body) return {};
+  const maxBytes = action === 'menu.save' ? 416 * 1024 : 64 * 1024;
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -35,7 +36,7 @@ async function payload(request: Request) {
       const { value, done } = await reader.read();
       if (done) break;
       size += value.length;
-      if (size > 64 * 1024) { await reader.cancel(); throw new WorkflowError(413, 'Request is too large.'); }
+      if (size > maxBytes) { await reader.cancel(); throw new WorkflowError(413, 'Request is too large.'); }
       chunks.push(value);
     }
     if (size === 0) return {};
@@ -82,7 +83,7 @@ async function handler(request: Request, context: { params: Promise<{ path: stri
     }
     const action = endpoints[`${request.method} ${segments.join('/')}`];
     if (!action) throw new WorkflowError(404, 'Route not found.');
-    return json(await workflow(client, path[1], action, { ...(read ? {} : await payload(request)), ...params }));
+    return json(await workflow(client, path[1], action, { ...(read ? {} : await payload(request, action)), ...params }));
   } catch (error) {
     if (error instanceof WorkflowError) return json({ error: error.message }, error.status);
     if (error instanceof TypeError && request.headers.has('origin')) return json({ error: 'Invalid request.' }, 400);

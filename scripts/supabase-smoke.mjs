@@ -87,6 +87,22 @@ try {
   const owner = await station('owner');
   await owner.getByRole('heading', { name: 'Owner settings' }).waitFor();
   await owner.getByRole('form', { name: 'Grant outlet access' }).getByRole('button', { name: 'Grant access' }).waitFor();
+  const addItem = owner.getByRole('form', { name: 'Add menu item' });
+  await addItem.getByLabel('Item name').fill('Iced tea');
+  await addItem.getByLabel(/Price before tax/).fill('45');
+  await addItem.getByLabel('Category').fill('Cold drinks');
+  await addItem.getByLabel('Display order').fill('2');
+  await addItem.getByLabel(/Menu photo/).setInputFiles('public/menu/coffee.jpg');
+  await addItem.getByRole('button', { name: 'Add item' }).click();
+  await owner.getByText(/Iced tea ·/).waitFor();
+  await cashier.getByRole('link', { name: 'Back to outlet' }).click();
+  await cashier.getByRole('button', { name: 'Cold drinks', exact: true }).click();
+  const dish = cashier.getByRole('button', { name: 'Add one Iced tea' });
+  await dish.waitFor();
+  assert.ok(await dish.locator('img').evaluate(async image => {
+    await image.decode();
+    return image.naturalWidth > 0;
+  }));
   console.log('Chromium confirmed the staff sign-in, order, kitchen, checkout, and document screens.');
 } finally {
   await browser.close();
