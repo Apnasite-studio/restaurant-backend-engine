@@ -25,7 +25,10 @@ const mutations: Action[] = ['outlet.create','outlet.kitchen','staff.grant','sta
 export async function apply(form: FormData) {
   const outlet = field(form, 'outlet');
   if (!id.safeParse(outlet).success) redirect('/');
-  const returnTo = `/?outlet=${outlet}`;
+  const operation = field(form, 'operation');
+  const station = operation.startsWith('kitchen.') ? 'kitchen' :
+    /^(outlet|staff|menu)\./.test(operation) ? 'settings' : 'counter';
+  const returnTo = `/?outlet=${outlet}&station=${station}`;
   const client = await serverClient();
   const { data } = await client.auth.getClaims();
   if (!data?.claims.sub) redirect('/sign-in');

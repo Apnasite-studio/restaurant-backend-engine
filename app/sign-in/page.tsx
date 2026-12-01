@@ -1,22 +1,15 @@
-import { signIn } from '../actions';
-import { supabaseConfig } from '../../lib/supabase';
 import { brand } from '../../client/brand';
-
+import { supabaseConfig } from '../../lib/supabase';
+import Entry from './entry';
 export const dynamic = 'force-dynamic';
-
-export default async function SignIn({ searchParams }: { searchParams: Promise<{ failed?: string }> }) {
-  const { failed } = await searchParams;
-  return <main className="sign-in"><p className="brand">{brand.name}</p><section className="panel">
-    <h1>Staff sign in</h1>
-    {supabaseConfig() ? <form action={signIn} aria-labelledby="signin-fields">
-      <fieldset><legend id="signin-fields">Account details</legend>
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" autoComplete="username" spellCheck={false} required />
-        <label htmlFor="password">Password</label>
-        <input id="password" name="password" type="password" autoComplete="current-password" required />
-      </fieldset>
-      {failed && <p role="alert">Sign-in failed. Check your email and password.</p>}
-      <button type="submit">Sign in</button>
-    </form> : <p>Set the Supabase URL and publishable key to enable sign-in.</p>}
-  </section></main>;
+export default async function SignIn({ searchParams }: { searchParams:Promise<{failed?:string}> }) {
+  const {failed}=await searchParams;
+  return <main className="entry-layout">
+    <aside className="entry-photo"><div className="wordmark"><i aria-hidden>≋</i>{brand.name}</div>
+      <div className="photo-caption"><p>Restaurant operations</p><h2>Service desk<span>.</span></h2></div>
+    </aside>
+    <section className="entry-content"><div><h1>Staff sign in</h1>
+      <p className="intro">Open your station to start service.</p>
+      {supabaseConfig()?<Entry demo={process.env.RESTAURANT_DEMO_SIGN_IN==='true'} failed={!!failed}/>:<p>Configure Supabase to enable sign-in.</p>}
+    </div></section></main>;
 }

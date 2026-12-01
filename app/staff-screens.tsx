@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import {QueueRefresh} from './queue-refresh';
+import { OrderEntry } from './order-entry';
 import { apply } from './actions';
 import { money, shortOrder, type Menu, type Order, type Staff, type Ticket } from '../lib/view';
 
@@ -63,16 +65,7 @@ export function CounterScreen({ outlet, menu, orders, requestKey, live, correcti
   return <section aria-labelledby="counter-heading"><h2 id="counter-heading">Counter</h2>
     <div className="grid">
       <article className="panel"><h3>New order</h3>
-        {available.length ? <Operation outlet={outlet} action="orders.create" label="Create counter order">
-          <input type="hidden" name="key" value={requestKey} />
-          <fieldset><legend>Item quantities</legend>
-            {available.map(item => <div className="row quantity" key={item.id}>
-              <label htmlFor={`quantity-${item.id}`}>{item.name} <small>{money(item.price_paise)}</small></label>
-              <input type="number" id={`quantity-${item.id}`} name={`quantity-${item.id}`} min={0} max={100} defaultValue={0} />
-            </div>)}
-          </fieldset>
-          <button type="submit">{kitchenEnabled ? 'Send to kitchen' : 'Create order'}</button>
-        </Operation> : <p>No available menu items.</p>}
+        {available.length ? <OrderEntry key={requestKey} items={available} outlet={outlet} requestKey={requestKey} kitchen={kitchenEnabled}/> : <p>No available menu items.</p>}
       </article>
       <article className="panel"><h3>Recent orders</h3>
         {!orders.length && <p>No orders yet.</p>}
@@ -113,9 +106,12 @@ export function CounterScreen({ outlet, menu, orders, requestKey, live, correcti
 
 export function KitchenScreen({ outlet, tickets }: { outlet: string; tickets: Ticket[] }) {
   return <section aria-labelledby="kitchen-heading"><h2 id="kitchen-heading">Kitchen queue</h2>
-    {!tickets.length && <p>No active tickets.</p>}
-    <div className="grid">
-      {tickets.map(ticket => <article className="panel" key={ticket.id}>
+    <QueueRefresh/>
+    <div className="kitchen-board">{(['new','preparing','ready'] as const).map(status=>{
+      const lane=tickets.filter(ticket=>ticket.status===status);
+      return <section className={'lane lane-'+status} key={status}><header><h3>{status==='new'?'Incoming':status==='preparing'?'Preparing':'Ready'}</h3><b>{lane.length}</b></header>
+      {!lane.length && <p className="lane-empty">No {status} tickets</p>}
+      {lane.map(ticket => <article className="panel" key={ticket.id}>
         <div className="row"><h3>{shortOrder(ticket.id)}</h3><span className="status">{ticket.status}</span></div>
         <ul>{ticket.lines.map(line => <li key={line.name}>{line.quantity} × {line.name}</li>)}</ul>
         {ticket.status !== 'ready' && <Operation outlet={outlet} action="kitchen.advance" label={`Update ticket ${shortOrder(ticket.id)}`}>
@@ -124,6 +120,6 @@ export function KitchenScreen({ outlet, tickets }: { outlet: string; tickets: Ti
           <button type="submit">{ticket.status === 'new' ? 'Start preparing' : 'Mark ready'}</button>
         </Operation>}
       </article>)}
-    </div>
+      </section>;})}</div>
   </section>;
 }
