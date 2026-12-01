@@ -123,3 +123,20 @@ test('an outlet can disable the kitchen module after draining active tickets', a
   const { id } = await f.rpc(f.cashier,'orders.create',{ key:randomUUID(),items:[{ id:item.id,quantity:1 }] });
   assert.equal((await f.rpc(f.cashier,'checkout',{ orderId:id,tender:'cash' })).kind,'demo_receipt');
 });
+
+test('owner menu presentation survives renames and scopes photos to outlet staff', async t => {
+  const f = await setup(t);
+  const save = (user, data) => f.as(user, async tx =>
+    (await tx.query('select save_restaurant_menu($1,$2) as item', [f.a, JSON.stringify(data)])).rows[0].item);
+  const fields = { name: 'Tea', pricePaise: 500, available: true };
+  const photo = '/9j/2Q==';
+  const item = await save(f.owner, { ...fields, category: 'Drinks', displayOrder: 3, photo });
+  await assert.rejects(save(f.cashier, { ...fields, id: item.id }), hasCode('PT403'));
+  const renamed = await save(f.owner, { ...fields, id: item.id, name: 'Chai' });
+  assert.deepEqual([renamed.category, renamed.display_order, renamed.presentation_key, renamed.has_photo], ['Drinks', 3, 'tea', true]);
+  const photos = user => f.as(user, tx => tx.query('select jpeg from menu_photos where item_id=$1', [item.id]));
+  assert.deepEqual((await photos(f.cashier)).rows, [{ jpeg: photo }]);
+  assert.deepEqual((await photos(f.unassigned)).rows, []);
+  await save(f.owner, { ...fields, id: item.id, photo: null });
+  assert.deepEqual((await photos(f.cashier)).rows, []);
+});

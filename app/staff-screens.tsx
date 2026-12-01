@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import {QueueRefresh} from './queue-refresh';
 import { OrderEntry } from './order-entry';
+import { presentMenuItem } from '../client/menu-presentation';
 import { apply } from './actions';
 import { money, shortOrder, type Menu, type Order, type Staff, type Ticket } from '../lib/view';
 
@@ -20,6 +21,13 @@ function MenuForm({ outlet, item }: { outlet: string; item?: Menu }) {
       <div><label htmlFor={`name-${key}`}>Item name</label><input id={`name-${key}`} name="name" required maxLength={120} defaultValue={item?.name} /></div>
       <div><label htmlFor={`price-${key}`}>Price before tax (₹)</label><input id={`price-${key}`} name="price" inputMode="decimal" pattern="[0-9]+([.][0-9]{1,2})?" required defaultValue={item ? (item.price_paise / 100).toFixed(2) : ''} /></div>
     </div>
+    <div className="fields">
+      <div><label htmlFor={`category-${key}`}>Category</label><input id={`category-${key}`} name="category" maxLength={60} defaultValue={item ? presentMenuItem(item).section : ''} /></div>
+      <div><label htmlFor={`position-${key}`}>Display order</label><input id={`position-${key}`} name="displayOrder" type="number" min="0" max="9999" defaultValue={item?.display_order ?? 0} required /></div>
+    </div>
+    <label htmlFor={`image-${key}`}>Menu photo (JPEG, up to 300 KB)</label>
+    <input type="file" id={`image-${key}`} name="image" accept="image/jpeg" />
+    {item?.has_photo && <label><input type="checkbox" name="removePhoto" /> Remove uploaded photo</label>}
     <div className="checkbox"><input id={`available-${key}`} type="checkbox" name="available" defaultChecked={item?.available ?? true} /><label htmlFor={`available-${key}`}>Available at this outlet</label></div>
     <button type="submit">{item ? 'Save item' : 'Add item'}</button>
   </Operation>;

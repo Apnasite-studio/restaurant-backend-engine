@@ -1,5 +1,5 @@
 export type Line = { id: string; name: string; quantity: number; unitPricePaise: number };
-export type Menu = { id: string; name: string; price_paise: number; available: boolean };
+export type Menu = { id: string; name: string; price_paise: number; available: boolean; category?: string | null; display_order?: number; presentation_key?: string; has_photo?: boolean };
 export type Order = { id: string; status: 'new' | 'preparing' | 'ready' | 'completed'; lines: Line[]; subtotal_paise: number };
 export type Ticket = Pick<Order, 'id' | 'status'> & { created_at: string; lines: Pick<Line, 'name' | 'quantity'>[] };
 export type Staff = { id: string; email: string; role: string };

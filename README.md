@@ -7,7 +7,7 @@ A deployable Next.js application for restaurant owners, cashiers, and kitchen st
 1. Install Node.js 22 or later, the Supabase CLI and Docker. Run `npm ci` and `supabase start`. New hosted projects use the migrations in `supabase/migrations` through `supabase link` and `supabase db push`.
 2. Copy `.env.example` to `.env.local` and use the URL, publishable key and database connection from `supabase status` locally or the hosted project Connect panel. Keep the database URL off Vercel. Disable public signup in the hosted Auth settings.
 3. Create a confirmed user in Supabase Auth. Run `npm run bootstrap -- <user-uuid> "Sample Restaurant" "Main Outlet"`. Use a database owner connection for this operator command. Sign in at `npm run dev`'s URL.
-4. Add menu items and grant outlet assignments to confirmed staff accounts. Place a counter order, advance it in Kitchen, record tender, reprint the demo receipt and have an assigned manager or owner issue a correction. The owner can disable the kitchen queue after active tickets are prepared. New counter orders then start ready.
+4. In Owner settings, add menu items with a category, display order, and optional JPEG photo (up to 300 KB). Lower positions appear first. Clear availability to mark an item sold out. Grant outlet assignments to confirmed staff accounts. Place a counter order, advance it in Kitchen, record tender, reprint the demo receipt and have an assigned manager or owner issue a correction. The owner can disable the kitchen queue after active tickets are prepared. New counter orders then start ready.
 
 The default UI refreshes when an operation completes. Use Refresh orders to see changes from another station. Recorded card and UPI tender describe payment taken outside the application.
 
@@ -23,8 +23,8 @@ Use a verified Supabase staff bearer token or a same-origin staff session. Store
 | PUT | `/outlets/{outlet}/settings/kitchen` | `enabled` |
 | GET, POST | `/outlets/{outlet}/staff` | POST takes `email`, `role` |
 | DELETE | `/outlets/{outlet}/staff/{id}` | No body |
-| GET, POST | `/outlets/{outlet}/menu` | POST takes `name`, `pricePaise`, `available` |
-| PUT | `/outlets/{outlet}/menu/{id}` | `name`, `pricePaise`, `available` |
+| GET, POST | `/outlets/{outlet}/menu` | POST takes `name`, `pricePaise`, `available`, optional `category`, `displayOrder`, and base64 JPEG `photo` |
+| PUT | `/outlets/{outlet}/menu/{id}` | Same fields as POST. Omitted presentation fields are preserved. Set `photo` to null to remove an upload. |
 | GET, POST | `/outlets/{outlet}/orders` | POST takes UUID `key`, `items` with item IDs and quantities |
 | GET | `/outlets/{outlet}/kitchen` | No body |
 | POST | `/outlets/{outlet}/orders/{orderId}/kitchen` | `status` of `preparing` or `ready` |
