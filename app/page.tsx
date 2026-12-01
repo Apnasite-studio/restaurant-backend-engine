@@ -40,11 +40,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
       <form action={signOut}><button className="secondary">Sign out</button></form>
     </aside>
     <div className="workbody"><header className="worktop"><strong>{workspace.restaurant}</strong><span>{workspace.live?'Live billing':'Demo billing'}</span></header>
-    <div className="workpad"><div className="row"><div><p className="overline">{outlet.name}</p><h1>Outlet operations</h1></div>
+    <div className="workpad"><div className="row"><div><p className="overline">{outlet.name}</p><h1>{station==='counter'?'Counter service':station==='kitchen'?'Kitchen service':'Outlet settings'}</h1></div>
       <a className="refresh" href={`/?outlet=${outlet.id}&station=${station??''}`}>↻ Refresh orders</a></div>
     {assigned.length>1 && <nav className="outlets" aria-label="Outlets">{assigned.map(item=><Link key={item.id} href={`/?outlet=${item.id}`}>{item.name}</Link>)}</nav>}
     {query.error && <p role="alert">{query.error}</p>}
-    {workspace.counter && <div className="metrics">{[['Open orders',orders.filter(o=>o.status!=='completed').length],['Ready for checkout',orders.filter(o=>o.status==='ready').length],['Available items',menu.filter(m=>m.available).length]].map(([title,value])=><div key={title}><small>{title}</small><strong>{value}</strong></div>)}</div>}
+    {workspace.counter && <div className="metrics service-metrics">{[['Open orders',orders.filter(o=>o.status!=='completed').length],['Ready for checkout',orders.filter(o=>o.status==='ready').length],['Available items',menu.filter(m=>m.available).length]].map(([title,value])=><div key={title}><small>{title}</small><strong>{value}</strong></div>)}</div>}
     {station==='counter' && <CounterScreen outlet={outlet.id} menu={menu} orders={orders} requestKey={randomUUID()} live={workspace.live} corrections={workspace.corrections} kitchenEnabled={workspace.outlet.kitchen_enabled} />}
     {station==='kitchen' && <KitchenScreen outlet={outlet.id} tickets={tickets} />}
     {station==='settings' && <OwnerScreen outlet={outlet.id} menu={menu} staff={staff} kitchenEnabled={workspace.outlet.kitchen_enabled} />}

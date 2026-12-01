@@ -62,12 +62,12 @@ export function CounterScreen({ outlet, menu, orders, requestKey, live, correcti
   outlet: string; menu: Menu[]; orders: Order[]; requestKey: string; live: boolean; corrections: boolean; kitchenEnabled: boolean;
 }) {
   const available = menu.filter(item => item.available);
-  return <section aria-labelledby="counter-heading"><h2 id="counter-heading">Counter</h2>
+  return <section aria-label="Counter" className="counter-station">
     <div className="grid">
-      <article className="panel"><h3>New order</h3>
+      <div className="order-builder">
         {available.length ? <OrderEntry key={requestKey} items={available} outlet={outlet} requestKey={requestKey} kitchen={kitchenEnabled}/> : <p>No available menu items.</p>}
-      </article>
-      <article className="panel"><h3>Recent orders</h3>
+      </div>
+      <article className="panel recent-orders"><h3>Recent orders</h3>
         {!orders.length && <p>No orders yet.</p>}
         {orders.map(order => <section className="ticket" key={order.id}>
           <div className="row"><h4>{shortOrder(order.id)}</h4><span className="status">{order.status}</span></div>
@@ -113,6 +113,7 @@ export function KitchenScreen({ outlet, tickets }: { outlet: string; tickets: Ti
       {!lane.length && <p className="lane-empty">No {status} tickets</p>}
       {lane.map(ticket => <article className="panel" key={ticket.id}>
         <div className="row"><h3>{shortOrder(ticket.id)}</h3><span className="status">{ticket.status}</span></div>
+        <p className="ticket-time">Opened {new Date(ticket.created_at).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit"})} IST</p>
         <ul>{ticket.lines.map(line => <li key={line.name}>{line.quantity} × {line.name}</li>)}</ul>
         {ticket.status !== 'ready' && <Operation outlet={outlet} action="kitchen.advance" label={`Update ticket ${shortOrder(ticket.id)}`}>
           <input type="hidden" name="orderId" value={ticket.id} />

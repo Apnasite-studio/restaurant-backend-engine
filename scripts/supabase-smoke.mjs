@@ -61,7 +61,7 @@ try {
     await page.getByLabel('Email', { exact: true }).fill(credentials.get(role).email);
     await page.getByLabel('Password', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await page.getByRole('heading', { name: 'Outlet operations' }).waitFor();
+    await page.getByRole('heading', { level: 1, exact: true, name: role === 'owner' ? 'Outlet settings' : role === 'kitchen' ? 'Kitchen service' : 'Counter service' }).waitFor();
     return page;
   }
   const cashier = await station('cashier');
