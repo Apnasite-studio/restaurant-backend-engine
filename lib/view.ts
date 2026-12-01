@@ -1,7 +1,7 @@
 export type Line = { id: string; name: string; quantity: number; unitPricePaise: number };
 export type Menu = { id: string; name: string; price_paise: number; available: boolean };
 export type Order = { id: string; status: 'new' | 'preparing' | 'ready' | 'completed'; lines: Line[]; subtotal_paise: number };
-export type Ticket = Pick<Order, 'id' | 'status'> & { lines: Pick<Line, 'name' | 'quantity'>[] };
+export type Ticket = Pick<Order, 'id' | 'status'> & { created_at: string; lines: Pick<Line, 'name' | 'quantity'>[] };
 export type Staff = { id: string; email: string; role: string };
 export type Workspace = { outlet: { id: string; name: string; kitchen_enabled: boolean }; restaurant: string; owner: boolean; counter: boolean; kitchen: boolean; corrections: boolean; live: boolean };
 export type Document = {
